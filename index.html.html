@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brick-by-Brick Daily Star Tracker</title>
+  <style>
+    /* Reset & Explicit Light Stationery Theme (prevents dark mode black screen) */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background-color: #FFF9F2 !important;
+      color: #4A3F35 !important;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 16px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding-bottom: 40px;
+    }
+
+    /* Header Card */
+    .header-card {
+      background-color: #FFFFFF;
+      border: 2px solid #F0E4D4;
+      border-radius: 22px;
+      padding: 18px 20px;
+      box-shadow: 0 6px 18px rgba(74, 63, 53, 0.06);
+      margin-bottom: 16px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .badge-brick {
+      background-color: #FFF3C4;
+      color: #7A5C00;
+      border: 1px solid #F4DF8F;
+    }
+
+    .badge-streak {
+      background-color: #DFF2E1;
+      color: #26592E;
+      border: 1px solid #BDE2C2;
+    }
+
+    h1.app-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: #4A3F35;
+      letter-spacing: -0.3px;
+    }
+
+    .app-subtitle {
+      margin: 4px 0 0 0;
+      font-size: 13.5px;
+      color: #7A6B5D;
+    }
+
+    .sound-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 2px solid #F0E4D4;
+      background-color: #FFF9F2;
+      color: #4A3F35;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .sound-btn:hover {
+      background-color: #FFF3C4;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Auto-Reset Toggle Row inside Header */
+    .auto-reset-row {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed #EBDCCB;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .auto-reset-text strong {
+      display: block;
+      font-size: 13px;
+      color: #4A3F35;
+    }
+
+    .auto-reset-text span {
+      display: block;
+      font-size: 11.5px;
+      color: #7A6B5D;
+    }
+
+    /* Custom Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #E6D9C9;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #FFFFFF;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    }
+
+    .switch input:checked + .slider {
+      background-color: #7CC48A;
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(22px);
+    }
+
+    /* Day Selector Tabs */
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .day-tab {
+      background-color: #FFFFFF;
+      border: 2px solid #F0E4D4;
+      border-radius: 14px;
+      padding: 10px 4px;
+      text-align: center;
+      cursor: pointer;
+      color: #6B5C4F;
+      font-weight: 700;
+      font-size: 13px;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .day-tab:hover {
+      background-color: #FFF3E4;
+      border-color: #EBD2B7;
+    }
+
+    .day-tab.active {
+      background-color: #FFD9B3;
+      border-color: #F4B982;
+      color: #4A3F35;
+      box-shadow: 0 4px 10px rgba(244, 185, 130, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .day-tab .today-dot {
+      display: block;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: #E07A5F;
+      margin: 3px auto 0 auto;
+    }
+
+    /* Progress Bar Card */
+    .progress-card {
+      background-color: #FFFFFF;
+      border: 2px solid #F0E4D4;
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(74, 63, 53, 0.04);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4A3F35;
+    }
+
+    .progress-count {
+      background-color: #FFF3C4;
+      color: #7A5C00;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background-color: #F5ECE0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #FFD166, #F4A261);
+      border-radius: 999px;
+      transition: width 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Celebration Banner */
+    .celebration-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background-color: #E3F6E5;
+      border: 1px solid #BCE5C2;
+      color: #26592E;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      animation: popIn 0.35s ease;
+    }
+
+    .celebration-banner.show {
+      display: block;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Schedule Cards List */
+    .schedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 2px solid rgba(74, 63, 53, 0.08);
+      box-shadow: 0 3px 10px rgba(74, 63, 53, 0.04);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .task-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(74, 63, 53, 0.08);
+    }
+
+    .task-card:active {
+      transform: scale(0.985);
+    }
+
+    /* Soft Pastel Card Categories */
+    .cat-morning { background-color: #FFFDF7; border-color: #F2E6CE; }
+    .cat-chore   { background-color: #EBF5FF; border-color: #CDE2F7; }
+    .cat-chat    { background-color: #E8F8EC; border-color: #C3E8CC; }
+    .cat-nap     { background-color: #FFF7D6; border-color: #F5E199; }
+    .cat-class   { background-color: #FFE8EC; border-color: #F7C6CF; }
+    .cat-shower  { background-color: #F2EBFF; border-color: #DCD0F7; }
+    .cat-study   { background-color: #E4F7F4; border-color: #BDE6DF; }
+    .cat-rest    { background-color: #F7F3EE; border-color: #E6DDD3; }
+
+    .task-card.done {
+      opacity: 0.78;
+    }
+
+    .task-card.done .task-title {
+      text-decoration: line-through;
+      color: #7A6B5D;
+    }
+
+    .task-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-time {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #6B5C4F;
+      background-color: rgba(255, 255, 255, 0.75);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #4A3F35;
+      margin: 0;
+    }
+
+    .task-note {
+      font-size: 12.5px;
+      color: #6B5C4F;
+      margin: 2px 0 0 0;
+    }
+
+    /* Big Clickable Star Button */
+    .star-btn {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 2px solid #E5D6C5;
+      background-color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .star-btn svg {
+      width: 28px;
+      height: 28px;
+      fill: #EFE7DC;
+      stroke: #CBBBA8;
+      stroke-width: 1.8;
+      transition: all 0.2s ease;
+    }
+
+    .task-card.done .star-btn {
+      background-color: #FFF3C4;
+      border-color: #F4C430;
+      transform: scale(1.06);
+      box-shadow: 0 3px 10px rgba(244, 196, 48, 0.45);
+    }
+
+    .task-card.done .star-btn svg {
+      fill: #FFC107;
+      stroke: #D98A00;
+    }
+
+    /* Footer Actions */
+    .footer-card {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 2px dashed #EBDCCB;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .save-note {
+      font-size: 12px;
+      color: #7A6B5D;
+      margin: 0;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-reset-day {
+      background-color: #FFFFFF;
+      border-color: #E6D9C9;
+      color: #5C4E41;
+    }
+
+    .btn-reset-day:hover {
+      background-color: #FFF3C4;
+    }
+
+    .btn-fresh-monday {
+      background-color: #EDE4FF;
+      border-color: #D1C0F7;
+      color: #4C338A;
+    }
+
+    .btn-fresh-monday:hover {
+      background-color: #E1D4FF;
+    }
+
+    .btn-clear-all {
+      background-color: #FFFFFF;
+      border-color: #F5CBD4;
+      color: #9C2A47;
+    }
+
+    .btn-clear-all:hover {
+      background-color: #FFE8EC;
+    }
+
+    /* Inline Confirmation Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(74, 63, 53, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background-color: #FFFDF9;
+      border: 2px solid #F0E4D4;
+      border-radius: 22px;
+      max-width: 380px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(74, 63, 53, 0.22);
+      animation: popIn 0.2s ease;
+    }
+
+    .modal-title {
+      margin: 0 0 8px 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #4A3F35;
+    }
+
+    .modal-message {
+      margin: 0 0 18px 0;
+      font-size: 14px;
+      color: #6B5C4F;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-cancel {
+      background-color: #F5ECE0;
+      color: #5C4E41;
+      border-color: #E6D9C9;
+    }
+
+    .btn-confirm {
+      background-color: #7CC48A;
+      color: #FFFFFF;
+      border-color: #65B074;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background-color: #4A3F35;
+      color: #FFF9F2;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(74, 63, 53, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1100;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 480px) {
+      html, body { padding: 10px; }
+      .day-tabs { gap: 4px; }
+      .day-tab { padding: 8px 2px; font-size: 12px; }
+      h1.app-title { font-size: 20px; }
+      .task-card { padding: 12px 12px; }
+      .star-btn { width: 42px; height: 42px; }
+      .star-btn svg { width: 24px; height: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header-card">
+      <div class="header-top">
+        <div>
+          <div class="badges-row">
+            <span class="badge badge-brick">🧱 Brick-by-Brick</span>
+            <span class="badge badge-streak" id="streakBadge">🔥 0 Weeks</span>
+          </div>
+          <h1 class="app-title">Brick-by-Brick Daily Star Tracker</h1>
+          <p class="app-subtitle">Tap any card to earn your golden star. Tiny wins every day!</p>
+        </div>
+        <button id="soundToggleBtn" class="sound-btn" type="button">
+          <span id="soundIcon">🔔</span>
+          <span id="soundLabel">Sound On</span>
+        </button>
+      </div>
+
+      <div class="auto-reset-row">
+        <div class="auto-reset-text">
+          <strong>Auto-reset every Monday</strong>
+          <span>Banks completed weeks into your streak &amp; clears stars on a new Monday.</span>
+        </div>
+        <label class="switch" aria-label="Auto-reset every Monday">
+          <input id="autoResetToggle" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </header>
+
+    <!-- Day Selector Tabs -->
+    <nav class="day-tabs" id="dayTabs" aria-label="Days of the week"></nav>
+
+    <!-- Progress Bar -->
+    <section class="progress-card" aria-live="polite">
+      <div class="progress-header">
+        <span id="selectedDayLabel">Today's Progress</span>
+        <span class="progress-count" id="progressCount">0 / 0 Stars</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="celebration-banner" id="celebrationBanner">
+        🎉 Amazing job! You earned all your stars for today! 🌟
+      </div>
+    </section>
+
+    <!-- Daily Schedule Cards -->
+    <main class="schedule-list" id="scheduleList"></main>
+
+    <!-- Footer Buttons -->
+    <footer class="footer-card">
+      <p class="save-note">💾 Saved automatically on this device</p>
+      <div class="action-buttons">
+        <button id="resetTodayBtn" class="btn btn-reset-day" type="button">Reset Today's Stars</button>
+        <button id="freshMondayBtn" class="btn btn-fresh-monday" type="button">Fresh Monday Reset</button>
+        <button id="clearAllBtn" class="btn btn-clear-all" type="button">Clear All</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Clean Inline Confirmation Modal -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h2 class="modal-title" id="modalTitle">Confirm</h2>
+      <p class="modal-message" id="modalMessage">Are you sure?</p>
+      <div class="modal-actions">
+        <button id="modalCancelBtn" class="btn btn-cancel" type="button">Cancel</button>
+        <button id="modalConfirmBtn" class="btn btn-confirm" type="button">Yes, do it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // --- Storage Keys ---
+    const STORAGE_KEY = 'brick_star_tracker_stars_v2';
+    const STREAK_KEY = 'brick_star_tracker_streak_v2';
+    const SOUND_KEY = 'brick_star_tracker_sound_v2';
+    const AUTO_RESET_KEY = 'brick_star_tracker_autoreset_v2';
+    const LAST_WEEK_KEY = 'brick_star_tracker_lastweek_v2';
+
+    const DAYS = [
+      { key: 'mon', label: 'Mon', full: 'Monday' },
+      { key: 'tue', label: 'Tue', full: 'Tuesday' },
+      { key: 'wed', label: 'Wed', full: 'Wednesday' },
+      { key: 'thu', label: 'Thu', full: 'Thursday' },
+      { key: 'fri', label: 'Fri', full: 'Friday' },
+      { key: 'sat', label: 'Sat', full: 'Saturday' },
+      { key: 'sun', label: 'Sun', full: 'Sunday' }
+    ];
+
+    // Exact Daily Schedule Data
+    const SCHEDULE = {
+      mon: [
+        { id: 'mon-1', time: '8:00–9:00 AM', title: 'Wake up, stretch & drink water', note: 'Gentle start to your day', cat: 'cat-morning' },
+        { id: 'mon-2', time: '9:00–10:00 AM', title: 'Breakfast & quick 5-min bed/room tidy', note: 'Small tidy keeps your mind clear', cat: 'cat-morning' },
+        { id: 'mon-3', time: '10:00–11:30 AM', title: 'Mini job hunt (15–20 min) + light room tidy', note: 'Morning Brick — Chores & Job Hunt', cat: 'cat-chore' },
+        { id: 'mon-4', time: '12:00–3:00 PM', title: 'English chat w/ friends', note: 'Real speaking practice!', cat: 'cat-chat' },
+        { id: 'mon-5', time: '3:00–6:00 PM', title: 'Afternoon nap & chill', note: 'Recharge your energy', cat: 'cat-nap' },
+        { id: 'mon-6', time: '6:00–6:30 PM', title: 'Shower & fresh clothes', note: 'Mood switch into focus mode!', cat: 'cat-shower' },
+        { id: 'mon-7', time: '6:30–7:30 PM', title: 'Dinner & screen-free break', note: 'Relax before evening focus', cat: 'cat-morning' },
+        { id: 'mon-8', time: '7:30–8:30 PM', title: 'German (25m) + Japanese (15m)', note: 'Evening Focus — After Desk Clear Check', cat: 'cat-study' },
+        { id: 'mon-9', time: '8:30 PM+', title: 'Clear desk, wind down & guilt-free rest', note: 'Ready for tomorrow', cat: 'cat-rest' }
+      ],
+      tue: [
+        { id: 'tue-1', time: '8:00–9:00 AM', title: 'Wake up, stretch & drink water', note: 'Gentle start to your day', cat: 'cat-morning' },
+        { id: 'tue-2', time: '9:00–10:00 AM', title: 'Breakfast & quick 5-min bed/room tidy', note: 'Small tidy keeps your mind clear', cat: 'cat-morning' },
+        { id: 'tue-3', time: '10:00–11:30 AM', title: 'Laundry + chill', note: 'Morning Brick — Chores & Job Hunt', cat: 'cat-chore' },
+        { id: 'tue-4', time: '12:00–3:00 PM', title: 'English chat w/ friends', note: 'Real speaking practice!', cat: 'cat-chat' },
+        { id: 'tue-5', time: '3:00–6:00 PM', title: 'Afternoon nap & chill', note: 'Recharge your energy', cat: 'cat-nap' },
+        { id: 'tue-6', time: '6:00–6:30 PM', title: 'Shower & fresh clothes', note: 'Mood switch into focus mode!', cat: 'cat-shower' },
+        { id: 'tue-7', time: '6:30–7:30 PM', title: 'Dinner & screen-free break', note: 'Relax before evening focus', cat: 'cat-morning' },
+        { id: 'tue-8', time: '7:30–8:30 PM', title: 'German (25m) + English (15m)', note: 'Evening Focus — After Desk Clear Check', cat: 'cat-study' },
+        { id: 'tue-9', time: '8:30 PM+', title: 'Clear desk, wind down & guilt-free rest', note: 'Ready for tomorrow', cat: 'cat-rest' }
+      ],
+      wed: [
+        { id: 'wed-1', time: '8:00–9:00 AM', title: 'Wake up, stretch & drink water', note: 'Gentle start to your day', cat: 'cat-morning' },
+        { id: 'wed-2', time: '9:00–10:00 AM', title: 'Breakfast & quick 5-min bed/room tidy', note: 'Small tidy keeps your mind clear', cat: 'cat-morning' },
+        { id: 'wed-3', time: '10:00–11:30 AM', title: 'Light class prep + quick tidy', note: 'Morning Brick — Chores & Job Hunt', cat: 'cat-chore' },
+        { id: 'wed-4', time: '12:00–3:00 PM', title: 'English chat w/ friends', note: 'Real speaking practice!', cat: 'cat-chat' },
+        { id: 'wed-5', time: '3:00–6:00 PM', title: 'Teach class (4:00–6:00 PM)', note: 'Snack & water before class', cat: 'cat-class' },
+        { id: 'wed-6', time: '6:00–6:30 PM', title: 'Shower & fresh clothes', note: 'Mood switch & unwind!', cat: 'cat-shower' },
+        { id: 'wed-7', time: '6:30–7:30 PM', title: 'Dinner & screen-free break', note: 'Relax before evening focus', cat: 'cat-morning' },
+        { id: 'wed-8', time: '7:30–8:30 PM', title: 'Light German review (15m only!)', note: 'Evening Focus — After Desk Clear Check', cat: 'cat-study' },
+        { id: 'wed-9', time: '8:30 PM+', title: 'Clear desk, wind down & guilt-free rest', note: 'Great job teaching today!', cat: 'cat-rest' }
+      ],
+      thu: [
+        { id: 'thu-1', time: '8:00–9:00 AM', title: 'Wake up, stretch & drink water', note: 'Gentle start to your day', cat: 'cat-morning' },
+        { id: 'thu-2', time: '9:00–10:00 AM', title: 'Breakfast & quick 5-min bed/room tidy', note: 'Small tidy keeps your mind clear', cat: 'cat-morning' },
+        { id: 'thu-3', time: '10:00–11:30 AM', title: 'Light class prep + early lunch prep', note: 'Morning Brick — Chores & Job Hunt', cat: 'cat-chore' },
+        { id: 'thu-4', time: '12:00–3:00 PM', title: 'English chat w/ friends (12:00–1:30 PM)', note: 'Then prep for class', cat: 'cat-chat' },
+        { id: 'thu-5', time: '3:00–6:00 PM', title: 'Teach class (2:00–4:00 PM) & post-class rest', note: 'Snack & chill after teaching', cat: 'cat-class' },
+        { id: 'thu-6', time: '6:00–6:30 PM', title: 'Shower & fresh clothes', note: 'Mood switch & unwind!', cat: 'cat-shower' },
+        { id: 'thu-7', time: '6:30–7:30 PM', title: 'Dinner & screen-free break', note: 'Relax before evening focus', cat: 'cat-morning' },
+        { id: 'thu-8', time: '7:30–8:30 PM', title: 'Rest or Japanese (15m)', note: 'Evening Focus — After Desk Clear Check', cat: 'cat-study' },
+        { id: 'thu-9', time: '8:30 PM+', title: 'Clear desk, wind down & guilt-free rest', note: 'Great job teaching today!', cat: 'cat-rest' }
+      ],
+      fri: [
+        { id: 'fri-1', time: '8:00–9:00 AM', title: 'Wake up, stretch & drink water', note: 'Gentle start to your day', cat: 'cat-morning' },
+        { id: 'fri-2', time: '9:00–10:00 AM', title: 'Breakfast & quick 5-min bed/room tidy', note: 'Small tidy keeps your mind clear', cat: 'cat-morning' },
+        { id: 'fri-3', time: '10:00–11:30 AM', title: 'Laundry + mini job hunt (15–20 min)', note: 'Morning Brick — Chores & Job Hunt', cat: 'cat-chore' },
+        { id: 'fri-4', time: '12:00–3:00 PM', title: 'English chat w/ friends', note: 'Real speaking practice!', cat: 'cat-chat' },
+        { id: 'fri-5', time: '3:00–6:00 PM', title: 'Afternoon nap & chill', note: 'Recharge your energy', cat: 'cat-nap' },
+        { id: 'fri-6', time: '6:00–6:30 PM', title: 'Shower & fresh clothes', note: 'Mood switch into focus mode!', cat: 'cat-shower' },
+        { id: 'fri-7', time: '6:30–7:30 PM', title: 'Dinner & screen-free break', note: 'Relax before evening focus', cat: 'cat-morning' },
+        { id: 'fri-8', time: '7:30–8:30 PM', title: 'German (25m) + English (15m)', note: 'Evening Focus — After Desk Clear Check', cat: 'cat-study' },
+        { id: 'fri-9', time: '8:30 PM+', title: 'Clear desk, wind down & guilt-free rest', note: 'Happy weekend!', cat: 'cat-rest' }
+      ],
+      sat: [
+        { id: 'sat-1', time: '8:00–9:00 AM', title: 'Slow wake-up', note: 'Enjoy your morning', cat: 'cat-morning' },
+        { id: 'sat-2', time: '9:00–10:00 AM', title: 'Breakfast & quick 5-min bed/room tidy', note: 'Cozy start', cat: 'cat-morning' },
+        { id: 'sat-3', time: '10:00–11:30 AM', title: 'Deep room clean (sheets, sweep, organize)', note: 'Morning Brick — Chores & Job Hunt', cat: 'cat-chore' },
+        { id: 'sat-4', time: '12:00–3:00 PM', title: 'English chat w/ friends', note: 'Or free time / outing', cat: 'cat-chat' },
+        { id: 'sat-5', time: '3:00–6:00 PM', title: 'Chill / optional nap', note: 'Rest & hobbies', cat: 'cat-nap' },
+        { id: 'sat-6', time: '6:00–6:30 PM', title: 'Shower & fresh clothes', note: 'Mood switch!', cat: 'cat-shower' },
+        { id: 'sat-7', time: '6:30–7:30 PM', title: 'Dinner & screen-free break', note: 'Cozy evening', cat: 'cat-morning' },
+        { id: 'sat-8', time: '7:30–8:30 PM', title: 'Optional fun study (15m)', note: 'Evening Focus — After Desk Clear Check', cat: 'cat-study' },
+        { id: 'sat-9', time: '8:30 PM+', title: 'Clear desk, wind down & guilt-free rest', note: 'Sleep well!', cat: 'cat-rest' }
+      ],
+      sun: [
+        { id: 'sun-1', time: '8:00–9:00 AM', title: 'Slow wake-up', note: 'Enjoy your Sunday', cat: 'cat-morning' },
+        { id: 'sun-2', time: '9:00–10:00 AM', title: 'Breakfast & quick 5-min bed/room tidy', note: 'Cozy start', cat: 'cat-morning' },
+        { id: 'sun-3', time: '10:00–11:30 AM', title: 'Rest + quick desk reset', note: 'Morning Brick — Chores & Job Hunt', cat: 'cat-chore' },
+        { id: 'sun-4', time: '12:00–3:00 PM', title: 'English chat w/ friends', note: 'Or free time / hobbies', cat: 'cat-chat' },
+        { id: 'sun-5', time: '3:00–6:00 PM', title: 'Chill / optional nap', note: 'Rest & recharge', cat: 'cat-nap' },
+        { id: 'sun-6', time: '6:00–6:30 PM', title: 'Shower & fresh clothes', note: 'Mood switch!', cat: 'cat-shower' },
+        { id: 'sun-7', time: '6:30–7:30 PM', title: 'Dinner & screen-free break', note: 'Cozy evening', cat: 'cat-morning' },
+        { id: 'sun-8', time: '7:30–8:30 PM', title: 'Plan next week (5m)', note: 'Evening Focus — After Desk Clear Check', cat: 'cat-study' },
+        { id: 'sun-9', time: '8:30 PM+', title: 'Clear desk, wind down & guilt-free rest', note: 'Ready for a fresh Monday!', cat: 'cat-rest' }
+      ]
+    };
+
+    // --- State Helpers ---
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function saveStars() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(starred)); } catch (e) {}
+    }
+
+    function saveStreak() {
+      try { localStorage.setItem(STREAK_KEY, String(streak)); } catch (e) {}
+    }
+
+    function getCurrentISOWeek() {
+      const now = new Date();
+      const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return d.getUTCFullYear() + '-W' + String(weekNo).padStart(2, '0');
+    }
+
+    function getTodayKey() {
+      const jsDay = new Date().getDay(); // 0=Sun, 1=Mon...
+      return jsDay === 0 ? 'sun' : DAYS[jsDay - 1].key;
+    }
+
+    function countTotalStars() {
+      let total = 0;
+      DAYS.forEach(d => {
+        SCHEDULE[d.key].forEach(item => {
+          if (starred[item.id]) total++;
+        });
+      });
+      return total;
+    }
+
+    // --- Web Audio API Gentle Chime ---
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playStarChime() {
+      if (!soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.12); // A5
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.33);
+      } catch (e) {}
+    }
+
+    function playCelebrationChime() {
+      if (!soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          const t = ctx.currentTime + i * 0.1;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.07, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    // --- App State ---
+    const todayKey = getTodayKey();
+    const currentWeek = getCurrentISOWeek();
+    let selectedDay = todayKey;
+    let starred = loadJSON(STORAGE_KEY, {});
+    let streak = parseInt(localStorage.getItem(STREAK_KEY) || '0', 10) || 0;
+    let soundOn = localStorage.getItem(SOUND_KEY) !== 'false';
+    let autoReset = localStorage.getItem(AUTO_RESET_KEY) === 'true';
+    let modalConfirmCallback = null;
+
+    // --- Auto-reset every Monday check ---
+    function checkAutoMondayReset() {
+      const lastWeek = localStorage.getItem(LAST_WEEK_KEY);
+      if (!lastWeek) {
+        try { localStorage.setItem(LAST_WEEK_KEY, currentWeek); } catch (e) {}
+        return;
+      }
+      if (autoReset && lastWeek !== currentWeek) {
+        const total = countTotalStars();
+        if (total > 0) {
+          streak += 1;
+          saveStreak();
+          showToast('Happy Monday! Week banked (+1) & stars cleared ✨');
+        } else {
+          showToast('Happy Monday! Fresh week ready ☀️');
+        }
+        starred = {};
+        saveStars();
+        try { localStorage.setItem(LAST_WEEK_KEY, currentWeek); } catch (e) {}
+      }
+    }
+
+    // --- UI Helpers ---
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function openModal(title, message, onConfirm) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMessage').textContent = message;
+      modalConfirmCallback = onConfirm;
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('open');
+      modalConfirmCallback = null;
+    }
+
+    function renderHeader() {
+      document.getElementById('streakBadge').textContent = '🔥 ' + streak + (streak === 1 ? ' Week' : ' Weeks');
+      document.getElementById('soundIcon').textContent = soundOn ? '🔔' : '🔕';
+      document.getElementById('soundLabel').textContent = soundOn ? 'Sound On' : 'Sound Off';
+      document.getElementById('autoResetToggle').checked = autoReset;
+    }
+
+    function renderTabs() {
+      const container = document.getElementById('dayTabs');
+      container.innerHTML = '';
+      DAYS.forEach(d => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'day-tab' + (d.key === selectedDay ? ' active' : '');
+        btn.innerHTML = d.label + (d.key === todayKey ? '<span class="today-dot" title="Today"></span>' : '');
+        btn.addEventListener('click', () => {
+          selectedDay = d.key;
+          renderTabs();
+          renderProgress();
+          renderSchedule();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderProgress() {
+      const items = SCHEDULE[selectedDay];
+      const earned = items.filter(item => !!starred[item.id]).length;
+      const total = items.length;
+      const pct = total === 0 ? 0 : Math.round((earned / total) * 100);
+      const dayObj = DAYS.find(d => d.key === selectedDay);
+      document.getElementById('selectedDayLabel').textContent =
+        (selectedDay === todayKey ? "Today's Progress (" + dayObj.full + ')' : dayObj.full + "'s Progress");
+      document.getElementById('progressCount').textContent = earned + ' / ' + total + ' Stars';
+      document.getElementById('progressFill').style.width = pct + '%';
+
+      const banner = document.getElementById('celebrationBanner');
+      if (earned === total && total > 0) {
+        banner.classList.add('show');
+      } else {
+        banner.classList.remove('show');
+      }
+    }
+
+    function renderSchedule() {
+      const list = document.getElementById('scheduleList');
+      list.innerHTML = '';
+      const items = SCHEDULE[selectedDay];
+
+      items.forEach(item => {
+        const isDone = !!starred[item.id];
+        const card = document.createElement('div');
+        card.className = 'task-card ' + item.cat + (isDone ? ' done' : '');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-pressed', isDone ? 'true' : 'false');
+
+        const starSvg =
+          '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+          '<path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9L12 2.4z"/>' +
+          '</svg>';
+
+        card.innerHTML =
+          '<div class="task-info">' +
+            '<span class="task-time">' + item.time + '</span>' +
+            '<p class="task-title">' + item.title + '</p>' +
+            '<p class="task-note">' + item.note + '</p>' +
+          '</div>' +
+          '<button type="button" class="star-btn" aria-label="Toggle star for ' + item.title + '">' +
+            starSvg +
+          '</button>';
+
+        const toggleTask = () => {
+          const wasDone = !!starred[item.id];
+          starred[item.id] = !wasDone;
+          if (!starred[item.id]) delete starred[item.id];
+          saveStars();
+
+          const updatedItems = SCHEDULE[selectedDay];
+          const earnedNow = updatedItems.filter(t => !!starred[t.id]).length;
+          if (!wasDone) {
+            if (earnedNow === updatedItems.length) {
+              playCelebrationChime();
+            } else {
+              playStarChime();
+            }
+          }
+
+          renderProgress();
+          renderSchedule();
+        };
+
+        card.addEventListener('click', toggleTask);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleTask();
+          }
+        });
+
+        list.appendChild(card);
+      });
+    }
+
+    // --- Event Listeners ---
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      soundOn = !soundOn;
+      try { localStorage.setItem(SOUND_KEY, String(soundOn)); } catch (e) {}
+      renderHeader();
+      if (soundOn) playStarChime();
+    });
+
+    document.getElementById('autoResetToggle').addEventListener('change', (e) => {
+      autoReset = e.target.checked;
+      try {
+        localStorage.setItem(AUTO_RESET_KEY, String(autoReset));
+        if (autoReset) localStorage.setItem(LAST_WEEK_KEY, currentWeek);
+      } catch (e2) {}
+      showToast(autoReset ? 'Auto-reset every Monday ON ✨' : 'Auto-reset every Monday OFF');
+    });
+
+    document.getElementById('resetTodayBtn').addEventListener('click', () => {
+      const dayObj = DAYS.find(d => d.key === selectedDay);
+      openModal(
+        'Reset ' + dayObj.full + "'s Stars?",
+        'This will clear all stars for ' + dayObj.full + ' only.',
+        () => {
+          SCHEDULE[selectedDay].forEach(item => delete starred[item.id]);
+          saveStars();
+          renderProgress();
+          renderSchedule();
+          showToast(dayObj.full + "'s stars cleared!");
+        }
+      );
+    });
+
+    document.getElementById('freshMondayBtn').addEventListener('click', () => {
+      const total = countTotalStars();
+      if (total > 0) {
+        openModal(
+          'Fresh Monday Reset ✨',
+          'You earned ' + total + (total === 1 ? ' star' : ' stars') + ' this week! Add +1 to your Weekly Streak Counter and clear all stars for a fresh Monday?',
+          () => {
+            streak += 1;
+            saveStreak();
+            starred = {};
+            saveStars();
+            try { localStorage.setItem(LAST_WEEK_KEY, currentWeek); } catch (e) {}
+            selectedDay = 'mon';
+            renderHeader();
+            renderTabs();
+            renderProgress();
+            renderSchedule();
+            playCelebrationChime();
+            showToast('Week banked! Streak: ' + streak + (streak === 1 ? ' Week' : ' Weeks') + ' 🔥');
+          }
+        );
+      } else {
+        openModal(
+          'Fresh Monday Reset',
+          'No stars earned yet this week. Switch to Monday with a clean slate?',
+          () => {
+            starred = {};
+            saveStars();
+            try { localStorage.setItem(LAST_WEEK_KEY, currentWeek); } catch (e) {}
+            selectedDay = 'mon';
+            renderTabs();
+            renderProgress();
+            renderSchedule();
+            showToast('Ready for a fresh Monday! ☀️');
+          }
+        );
+      }
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      openModal(
+        'Clear All Stars?',
+        'This clears every star from Monday to Sunday without changing your Weekly Streak Counter.',
+        () => {
+          starred = {};
+          saveStars();
+          renderProgress();
+          renderSchedule();
+          showToast('All stars cleared!');
+        }
+      );
+    });
+
+    document.getElementById('modalCancelBtn').addEventListener('click', closeModal);
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+      if (modalConfirmCallback) modalConfirmCallback();
+      closeModal();
+    });
+    document.getElementById('modalOverlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modalOverlay') closeModal();
+    });
+
+    // --- Init ---
+    checkAutoMondayReset();
+    renderHeader();
+    renderTabs();
+    renderProgress();
+    renderSchedule();
+  </script>
+</body>
+</html>
